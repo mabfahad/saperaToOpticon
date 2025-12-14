@@ -1,0 +1,24 @@
+/* Aagaard API Admin Styles */
+#aagaard-test-result {
+    margin-top: 15px;
+}
+
+#aagaard-test-result .notice {
+    padding: 12px;
+    margin: 0;
+}
+
+#aagaard-test-result .notice p {
+    margin: 0;
+}
+
+.aagaard-api-settings-wrap {
+    max-width: 800px;
+}
+
+#aagaard-test-connection,
+#aagaard-clear-token {
+    font-size: 14px;
+    height: auto;
+    padding: 8px 16px;
+}
