@@ -16,7 +16,7 @@ class Aagaard_Products {
     /**
      * Get products using ALL search tags
      */
-    public function get_products_by_all_search_tags($offset = 0, $count = 100) {
+    public function get_products_by_all_search_tags($offset = 0, $count = 1) {
 
         $tag_ids = $this->search_tags->getSearchTags();
 

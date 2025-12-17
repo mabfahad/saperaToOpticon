@@ -109,9 +109,6 @@ class Aagaard_Sapera_API {
         );
 
         update_option($this->token_option_name, $token_data);
-
-        // Log successful token save
-        $this->log_token_event('Token data saved successfully');
     }
 
     /**
@@ -167,7 +164,6 @@ class Aagaard_Sapera_API {
 
         // Check if we need to refresh
         if ($this->needs_token_refresh()) {
-            $this->log_token_event('Scheduled refresh triggered');
 
             if ($this->is_refresh_token_valid()) {
                 // Try refresh token first
@@ -181,8 +177,6 @@ class Aagaard_Sapera_API {
                     $this->log_token_event('Scheduled refresh successful');
                 }
             } else {
-                // Refresh token expired or invalid, do full auth
-                $this->log_token_event('Refresh token invalid, performing full authentication');
                 $this->authenticate(true);
             }
         }
@@ -246,11 +240,12 @@ class Aagaard_Sapera_API {
         $token_data = get_option($this->token_option_name);
         $has_token = $token_data && isset($token_data['token']);
         $token_expired = $has_token ? $this->is_token_expired() : true;
+
         $needs_refresh = $has_token ? $this->needs_token_refresh() : true;
         $refresh_token_valid = $has_token ? $this->is_refresh_token_valid() : false;
         ?>
         <div class="wrap">
-            <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
+            <h1><?php var_dump($token_expired);echo esc_html(get_admin_page_title()); ?></h1>
 
             <?php if ($has_token): ?>
             <div class="notice notice-info">
@@ -375,12 +370,10 @@ class Aagaard_Sapera_API {
 
         // Try to use refresh token if available
         if (!$force_refresh && $this->is_refresh_token_valid()) {
-            $this->log_token_event('Attempting token refresh');
             $refreshed = $this->refresh_access_token();
             if (!is_wp_error($refreshed)) {
                 return $this->token;
             }
-            $this->log_token_event('Token refresh failed: ' . $refreshed->get_error_message());
             // If refresh failed, continue to full authentication
         }
 
@@ -410,7 +403,6 @@ class Aagaard_Sapera_API {
 
         if (is_wp_error($response)) {
             $this->clear_token_data();
-            $this->log_token_event('Authentication failed: ' . $response->get_error_message());
             return $response;
         }
 
@@ -436,13 +428,10 @@ class Aagaard_Sapera_API {
 
             // Save token data to database
             $this->save_token_data();
-            $this->log_token_event('Authentication successful');
 
             return $this->token;
         }
 
-        $this->clear_token_data();
-        $this->log_token_event('Authentication failed: No token in response');
         return new WP_Error('auth_failed', 'Authentication failed');
     }
 
@@ -491,7 +480,6 @@ class Aagaard_Sapera_API {
             }
 
             $this->save_token_data();
-            $this->log_token_event('Token refresh successful');
 
             return $this->token;
         }

@@ -15,10 +15,3 @@
 .aagaard-api-settings-wrap {
     max-width: 800px;
 }
-
-#aagaard-test-connection,
-#aagaard-clear-token {
-    font-size: 14px;
-    height: auto;
-    padding: 8px 16px;
-}
